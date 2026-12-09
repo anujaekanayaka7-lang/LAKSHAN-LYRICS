@@ -748,6 +748,66 @@ body{background:#fff;position:relative;isolation:isolate}
 .search-bar .search-icon {position: absolute;left: 15px;right: auto;top: 50%;transform: translateY(-50%);font-size: 15px;color: #94a3b8;pointer-events: none;}
 .search-bar input {padding-left: 22px !important;padding-right: 20px !important;}
 
+/* =====================================
+   SEARCH CLEAR BUTTON
+===================================== */
+
+.search-bar,
+.search-container {
+    position: relative;
+}
+
+.search-clear-btn {
+
+    position: absolute;
+
+    right: 12px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 25px;
+    height: 25px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #94a3b8;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+    padding: 0;
+
+    z-index: 5;
+}
+
+.search-clear-btn.visible {
+    display: flex;
+}
+
+.search-clear-btn:active {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* Input space for X button */
+
+.search-bar input {
+    padding-right: 35px !important;
+}
+
+.search-container input {
+    padding-right: 40px !important;
+}
+
 @media (max-width:768px){ 
     
 html,
@@ -1283,16 +1343,20 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
     =========================== -->
     <div class="search-container">
 
-        <input
-            type="text"
-            id="searchInputMobile"
-            placeholder="Search songs, artists or lyrics..."
-            autocomplete="off"
-        >
+    <input
+        type="text"
+        id="searchInputMobile"
+        placeholder="Search songs, artists or lyrics..."
+        autocomplete="off"
+    >
 
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+    <i class="fa-solid fa-magnifying-glass search-icon"></i>
 
-    </div>
+    <button type="button" class="search-clear-btn" id="clearSearchMobile">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+
+</div>
 
     <!-- ===== Desktop Header ===== -->
     <header class="top-header">
@@ -1301,6 +1365,7 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
         <div class="header-left">
 
             <div class="search-bar">
+
     <input
         type="text"
         id="searchInput"
@@ -1309,6 +1374,11 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
     >
 
     <i class="fa-solid fa-magnifying-glass search-icon"></i>
+
+    <button type="button" class="search-clear-btn" id="clearSearchDesktop">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+
 </div>
 
         </div>
@@ -4991,12 +5061,39 @@ document.getElementById("statsViews").textContent =
 
 function refreshCurrentPage() {
 
+    // =====================================
+    // SEARCH ACTIVE CHECK
+    // =====================================
+
+    const desktopSearch =
+        document.getElementById("searchInput");
+
+    const mobileSearch =
+        document.getElementById("searchInputMobile");
+
+    const desktopKeyword = desktopSearch
+        ? desktopSearch.value.trim()
+        : "";
+
+    const mobileKeyword = mobileSearch
+        ? mobileSearch.value.trim()
+        : "";
+
+    // Search කරමින් සිටිනවා නම්
+    // Page Refresh කිරීම නවත්වන්න
+
+    if (desktopKeyword !== "" || mobileKeyword !== "") {
+        return;
+    }
+
+    // =====================================
+    // NORMAL PAGE REFRESH
+    // =====================================
+
     clearTimeout(refreshTimer);
 
     refreshTimer = setTimeout(() => {
 
-        // Firebase update / song update නිසා
-        // එකම tab එක refresh වෙනවා.
         preserveScrollPosition = true;
 
         switch (currentPage) {
@@ -8801,6 +8898,70 @@ document.addEventListener("keydown", function(e){
 const searchInputMobile = document.getElementById("searchInputMobile");
 const searchInput = document.getElementById("searchInput");
 
+// =====================================
+// SEARCH CLEAR BUTTON SYSTEM
+// =====================================
+
+const clearSearchDesktop = document.getElementById("clearSearchDesktop");
+const clearSearchMobile = document.getElementById("clearSearchMobile");
+
+function updateSearchClearButtons() {
+
+    if (clearSearchDesktop) {
+
+        clearSearchDesktop.classList.toggle(
+            "visible",
+            searchInput.value.length > 0
+        );
+
+    }
+
+    if (clearSearchMobile) {
+
+        clearSearchMobile.classList.toggle(
+            "visible",
+            searchInputMobile.value.length > 0
+        );
+
+    }
+
+}
+
+// Desktop Search
+searchInput.addEventListener("input", function () {
+
+    updateSearchClearButtons();
+
+});
+
+// Mobile Search
+searchInputMobile.addEventListener("input", function () {
+
+    updateSearchClearButtons();
+
+});
+
+// Clear Desktop
+clearSearchDesktop.addEventListener("click", function () {
+
+    clearSearch();
+
+    updateSearchClearButtons();
+
+});
+
+// Clear Mobile
+clearSearchMobile.addEventListener("click", function () {
+
+    clearSearch();
+
+    updateSearchClearButtons();
+
+});
+
+// Initial State
+updateSearchClearButtons();
+
 function showEmptyState(title, wrapper = "home") {
 
     setContent(`
@@ -8814,6 +8975,26 @@ function showEmptyState(title, wrapper = "home") {
 }
 
 function performSearch(keyword) {
+
+    // ==========================================
+// KARAOKE NOTES - MULTIPLE ARTIST SEARCH
+// ==========================================
+
+function matchesNotesArtist(song, keyword) {
+
+    const artist = String(song.artist || "")
+        .toLowerCase()
+        .trim();
+
+    const artists = artist
+        .split(/\s*(?:\/|,|&|\+)\s*|\s+(?:and|feat\.?|ft\.?)\s+/i)
+        .map(name => name.trim())
+        .filter(Boolean);
+
+    return artists.some(name =>
+        name.startsWith(keyword)
+    );
+}
 
     keyword = keyword.toLowerCase().trim();
     // Mobile - Stats Grid Show / Hide
@@ -9360,9 +9541,7 @@ case "topHitsOld": {
             .toLowerCase()
             .trim();
 
-        const artist = String(song.artist || "")
-            .toLowerCase()
-            .trim();
+        const artistMatch = matchesNotesArtist(song, keyword);
 
         const categoryNames = Array.isArray(song.category)
             ? song.category
@@ -9400,7 +9579,7 @@ case "topHitsOld": {
 
         return (
             title.startsWith(keyword) ||
-            artist.startsWith(keyword) ||
+            artistMatch ||
             categoryMatch ||
             playlistMatch ||
             normalLink.includes(keyword) ||
@@ -9612,7 +9791,16 @@ case "topHitsOld": {
         // =================================
         // WEDDING KARAOKE LINK CARD
         // =================================
-        if (song.weddingKaraokeYoutube) {
+        if (
+    song.weddingKaraokeYoutube &&
+    (
+        Array.isArray(song.category)
+            ? song.category
+            : [song.category]
+    ).some(category =>
+        String(category || "").trim().toLowerCase() === "wedding songs"
+    )
+) {
 
             html += `
                 <div class="notes-song wedding-karaoke-link-card">
@@ -10353,12 +10541,12 @@ case "notesPlaylistSongs": {
     const filteredSongs = songs.filter(song => {
 
         const title = String(song.title || "").toLowerCase();
-        const artist = String(song.artist || "").toLowerCase();
+        const artistMatch = matchesNotesArtist(song, keyword);
         const link = String(song.karaokeYoutube || "").toLowerCase();
 
         return (
             title.startsWith(keyword) ||
-            artist.startsWith(keyword) ||
+            artistMatch ||
             link.includes(keyword)
         );
     });
@@ -10394,7 +10582,7 @@ case "notesCategorySongs": {
     const filteredSongs = songs.filter(song => {
 
         const title = String(song.title || "").toLowerCase();
-        const artist = String(song.artist || "").toLowerCase();
+        const artistMatch = matchesNotesArtist(song, keyword);
 
         const link = String(
             isWedding
@@ -10404,7 +10592,7 @@ case "notesCategorySongs": {
 
         return (
             title.startsWith(keyword) ||
-            artist.startsWith(keyword) ||
+            artistMatch ||
             link.includes(keyword)
         );
     });
@@ -10736,6 +10924,8 @@ function clearSearch() {
     searchInputMobile.value = "";
 
     performSearch("");
+
+    updateSearchClearButtons();
 
 }
 
