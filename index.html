@@ -593,6 +593,12 @@ button[onclick="changeFontSize(-2)"]:active,button[onclick="resetFontSize()"]:ac
 #loadingText,#loadingPercent{opacity:0;transition:opacity .3s ease}
 #loadingText.show,#loadingPercent.show{opacity:1}
 
+#fingerprintBtn{width:100%;height:35px;margin-top:8px;padding:0;border:none;outline:none;background:transparent;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:none;visibility:hidden;opacity:0;}
+#fingerprintBtn:hover,
+#fingerprintBtn:active,
+#fingerprintBtn:focus{color:rgba(255,255,255,.65);background:transparent;opacity:1;outline:none;box-shadow:none;}
+#fingerprintBtn.fingerprint-platform-ready{visibility:visible;opacity:1;}
+
 /* Admin Password Popup */
 .admin-password-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:center;z-index:99999;opacity:0;visibility:hidden}
 .admin-password-modal.active{opacity:1;visibility:visible}
@@ -758,6 +764,7 @@ body{background:#fff;position:relative;isolation:isolate}
 /* Input space for X button */
 .search-bar input {padding-right: 35px !important;}
 .search-container input {padding-right: 40px !important;}
+
 
 @media (max-width:768px){ 
     
@@ -1004,7 +1011,7 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
 /* MOBILE SIDEBAR LYRICS TEXT DARK */
 .sidebar .brand-text span{color:#475569 !important;}
 
-
+#searchInputMobile::placeholder{color:#777777 !important;-webkit-text-fill-color:#777777 !important;opacity:1 !important;}
 
 
 }
@@ -1069,7 +1076,33 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
     Unlock
 </button>
 
-            <p id="loginMessage"></p>
+<button id="fingerprintBtn" type="button">
+
+    <svg width="21" height="21"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <path d="M12 2.8a9.2 9.2 0 0 0-9.2 9.2"/>
+    <path d="M21.2 12a9.2 9.2 0 0 0-9.2-9.2"/>
+
+    <path d="M5.5 12a6.5 6.5 0 0 1 13 0v2.5"/>
+    <path d="M8.5 12a3.5 3.5 0 0 1 7 0v4"/>
+    <path d="M12 12v5.5"/>
+
+    <path d="M5.5 16c.3 2.5 2.1 4.4 4.5 5"/>
+    <path d="M18.5 16c-.3 2.5-2.1 4.4-4.5 5"/>
+
+</svg>
+
+    <span>Use Fingerprint</span>
+
+</button>
+
+<p id="loginMessage"></p>
 
         </div>
 
@@ -2204,6 +2237,7 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script type="module">
 
+import { BiometricAuth, Capacitor } from "./biometric.bundle.js";
 /* ==========================================================
    Firebase Imports
 ========================================================== */
@@ -7336,39 +7370,131 @@ window.toggleFavorite = async function () {
 
             if (songs.includes(song.id)) {
 
+    // =====================================
+    // REMOVE FROM FAVOURITE
+    // =====================================
+
+    btn.disabled = true;
+
+    await updateDoc(
+        doc(db, "favourites", favouriteId),
+        {
+            songs: arrayRemove(song.id)
+        }
+    );
+
+
+    // =====================================
+    // REMOVE FROM TOP HITS AUTOMATICALLY
+    // =====================================
+
+    const topHitId =
+        favouriteId === "MY NEW FAVOURITE"
+            ? "NEW"
+            : "OLD";
+
+
+    await updateDoc(
+        doc(db, "topHits", topHitId),
+        {
+            songs: arrayRemove(song.id)
+        }
+    );
+
+
+    // =====================================
+    // UPDATE LOCAL TOP HITS
+    // =====================================
+
+    topHitsNew = topHitsNew.filter(
+        id => String(id) !== String(song.id)
+    );
+
+    topHitsOld = topHitsOld.filter(
+        id => String(id) !== String(song.id)
+    );
+
+
+    // =====================================
+    // UPDATE STAR IMMEDIATELY
+    // =====================================
+
+    const star = document.getElementById("topHitStar");
+
+    if (star) {
+
+        star.classList.remove("active");
+
+        star.innerHTML =
+            `<i class="fa-regular fa-star"></i>`;
+
+    }
+
+
+    // ===============================
+// UPDATE FAVOURITE BUTTON
+// ===============================
+
+btn.textContent = "Favourite";
+
+btn.disabled = false;
+
+
+// ===============================
+// SUCCESS ALERT
+// ===============================
+
+showSuccess(
+    "Favourite Removed !",
+    `"${song.title}" සින්දුව Favourite වලින් සාර්ථකව ඉවත් කරන ලදී&nbsp;&nbsp;!`
+);
+
+
+    // =====================================
+    // REFRESH TOP HITS PAGE IF OPEN
+    // =====================================
+
+    if (currentPage === "topHitsNew") {
+
+        showTopHitsNewPage();
+
+    }
+
+    if (currentPage === "topHitsOld") {
+
+        showTopHitsOldPage();
+
+    }
+
+
+} else {
+
                 // ===============================
-                // REMOVE FAVOURITE
-                // ===============================
+// ADD FAVOURITE
+// ===============================
 
-                btn.textContent = "Favourite";
-                btn.disabled = true;
+btn.disabled = true;
 
-                await updateDoc(
-                    doc(db, "favourites", favouriteId),
-                    {
-                        songs: arrayRemove(song.id)
-                    }
-                );
+await updateDoc(
+    doc(db, "favourites", favouriteId),
+    {
+        songs: arrayUnion(song.id)
+    }
+);
 
-                btn.disabled = false;
+btn.textContent = "Favourited";
 
-            } else {
+btn.disabled = false;
 
-                // ===============================
-                // ADD FAVOURITE
-                // ===============================
 
-                btn.textContent = "Favourited";
-                btn.disabled = true;
+// ===============================
+// SUCCESS ALERT
+// ===============================
 
-                await updateDoc(
-                    doc(db, "favourites", favouriteId),
-                    {
-                        songs: arrayUnion(song.id)
-                    }
-                );
-
-                btn.disabled = false;
+showSuccess(
+    "Favourite Added !",
+    `"&nbsp;${song.title}&nbsp;"&nbsp;&nbsp;සින්දුව Favourite වලට සාර්ථකව එකතු කරන ලදී&nbsp;&nbsp;!`
+);
             }
 
         } catch (err) {
@@ -7846,13 +7972,80 @@ window.selectPlaylist = async function (playlistId) {
 
             }
 
-            // New playlist add
-            await updateDoc(
-                doc(db, "playlists", playlistId),
-                {
-                    songs: arrayUnion(song.id)
-                }
-            );
+            // =====================================
+// ADD TO NEW PLAYLIST
+// AFTER LAST SONG OF SAME ARTIST
+// =====================================
+
+const newPlaylistRef = doc(
+    db,
+    "playlists",
+    playlistId
+);
+
+const newPlaylistSnap = await getDoc(newPlaylistRef);
+
+if (newPlaylistSnap.exists()) {
+
+    const currentSongs =
+        newPlaylistSnap.data().songs || [];
+
+    const newArtist = (song.artist || "")
+        .split("/")
+        .map(a => a.trim().toLowerCase())
+        .filter(Boolean);
+
+    let lastArtistIndex = -1;
+
+    // Find last song of same artist
+    currentSongs.forEach((id, index) => {
+
+        const existingSong = allSongs.find(
+            s => String(s.id) === String(id)
+        );
+
+        if (!existingSong) return;
+
+        const existingArtists = (existingSong.artist || "")
+            .split("/")
+            .map(a => a.trim().toLowerCase());
+
+        const sameArtist = newArtist.some(
+            artistName => existingArtists.includes(artistName)
+        );
+
+        if (sameArtist) {
+            lastArtistIndex = index;
+        }
+
+    });
+
+    // Remove duplicate ID if exists
+    const newSongs = currentSongs.filter(
+        id => String(id) !== String(song.id)
+    );
+
+    if (lastArtistIndex === -1) {
+
+        // No same artist: add to end
+        newSongs.push(song.id);
+
+    } else {
+
+        // Add after last song of same artist
+        newSongs.splice(
+            lastArtistIndex + 1,
+            0,
+            song.id
+        );
+
+    }
+
+    await updateDoc(newPlaylistRef, {
+        songs: newSongs
+    });
+
+}
 
             // Song document update
             await updateDoc(
@@ -10943,12 +11136,12 @@ const loadingFill = document.getElementById("loadingFill");
 const loadingPercent = document.getElementById("loadingPercent");
 const loadingText = document.getElementById("loadingText");
 
-function unlockApp() {
+function unlockApp(isBiometric = false) {
 
     const input = document.getElementById("lockPassword");
     const msg = document.getElementById("loginMessage");
 
-    if (input.value !== APP_PASSWORD) {
+    if (!isBiometric && input.value !== APP_PASSWORD) {
 
         msg.textContent = "Incorrect password. Try again.";
 
@@ -11045,7 +11238,84 @@ document
 
 document
     .getElementById("unlockBtn")
-    .addEventListener("click", unlockApp);
+    .addEventListener("click", () => unlockApp());
+
+    // ======================================
+// FINGERPRINT UNLOCK
+// ======================================
+
+const fingerprintBtn = document.getElementById("fingerprintBtn");
+
+async function setupFingerprint() {
+
+    try {
+
+        const result = await BiometricAuth.checkBiometry();
+
+        console.log("BIOMETRIC RESULT:", result);
+
+        // Diagnostic purpose: show button even if unavailable
+        
+
+        if (result.isAvailable) {
+    fingerprintBtn.classList.add("fingerprint-ready");
+            
+
+        } else {
+
+            fingerprintBtn.disabled = true;
+
+            document.getElementById("loginMessage").textContent =
+                "Fingerprint unavailable: " +
+                (result.reason || result.code || "Unknown reason");
+
+        }
+
+    } catch (error) {
+
+        console.error("BIOMETRIC ERROR:", error);
+
+       
+        fingerprintBtn.disabled = true;
+
+        document.getElementById("loginMessage").textContent =
+            "Biometric error: " + (error.message || error);
+
+    }
+}
+
+fingerprintBtn.addEventListener("click", async function () {
+
+    try {
+
+        fingerprintBtn.disabled = true;
+
+        await BiometricAuth.authenticate({
+            reason: "Unlock Lakshan Lyrics",
+            androidTitle: "Lakshan Lyrics",
+            androidSubtitle: "Confirm your fingerprint",
+            androidConfirmationRequired: false,
+            allowDeviceCredential: false
+        });
+
+        unlockApp(true);
+
+    } catch (error) {
+
+        console.log("Fingerprint authentication failed:", error);
+
+    } finally {
+
+        fingerprintBtn.disabled = false;
+
+    }
+
+});
+
+if (Capacitor.getPlatform() === "android") {
+    fingerprintBtn.classList.add("fingerprint-platform-ready");
+    setupFingerprint();
+}
 
     const lockPasswordInput = document.getElementById("lockPassword");
 
@@ -11985,18 +12255,27 @@ window.toggleTopHit = async function () {
 
         if (alreadyAdded) {
 
-            await updateDoc(
-                topHitRef,
-                {
-                    songs: arrayRemove(song.id)
-                }
-            );
+    // REMOVE FROM TOP HITS
 
-            star.classList.remove("active");
+    await updateDoc(
+        topHitRef,
+        {
+            songs: arrayRemove(song.id)
+        }
+    );
 
-            star.innerHTML =
-                `<i class="fa-regular fa-star"></i>`;
+    star.classList.remove("active");
 
+    star.innerHTML =
+        `<i class="fa-regular fa-star"></i>`;
+
+
+    // SUCCESS ALERT
+
+    showSuccess(
+        "Top Hits Removed !",
+        `"${song.title}" සින්දුව Top Hits වලින් සාර්ථකව ඉවත් කරන ලදී !`
+    );
 
         // ==========================================
         // MARK
@@ -12004,18 +12283,29 @@ window.toggleTopHit = async function () {
 
         } else {
 
-            await updateDoc(
-                topHitRef,
-                {
-                    songs: arrayUnion(song.id)
-                }
-            );
+    // ADD TO TOP HITS
 
-            star.classList.add("active");
-
-            star.innerHTML =
-                `<i class="fa-solid fa-star"></i>`;
+    await updateDoc(
+        topHitRef,
+        {
+            songs: arrayUnion(song.id)
         }
+    );
+
+    star.classList.add("active");
+
+    star.innerHTML =
+        `<i class="fa-solid fa-star"></i>`;
+
+
+    // SUCCESS ALERT
+
+    showSuccess(
+        "Top Hits Added !",
+        `"${song.title}" සින්දුව Top Hits වලට සාර්ථකව එකතු කරන ලදී !`
+    );
+
+}
 
 
     } catch (error) {
