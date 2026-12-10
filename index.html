@@ -66,7 +66,7 @@ body:not(.popup-fonts-ready) #popupMeta {
 /* Navigation Menu */
 .nav-section{margin-bottom:20px;transform:translateY(-2px)}
 .nav-menu{list-style:none;display:flex;flex-direction:column;gap:4px}
-.nav-item a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;text-decoration:none;color:#64748b;font-size:14px;font-weight:500;transition:all .2s ease}
+.nav-item a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;text-decoration:none;color:#64748b;font-size:14px;font-weight:600;transition:all .2s ease}
 .nav-item a:hover{background:#f4f6f8;color:#0f172a}
 .nav-item.active a{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.25)}
 
@@ -726,8 +726,6 @@ body{background:#fff;position:relative;isolation:isolate}
 
 /* ===== WAVEFORM ===== */
 .stat-card::after{content:"";position:absolute;right:14px;bottom:13px;width:54px;height:30px;opacity:.20;background:linear-gradient(currentColor,currentColor) 0 13px / 3px 7px no-repeat,linear-gradient(currentColor,currentColor) 6px 9px / 3px 15px no-repeat,linear-gradient(currentColor,currentColor) 12px 5px / 3px 23px no-repeat,linear-gradient(currentColor,currentColor) 18px 9px / 3px 15px no-repeat,linear-gradient(currentColor,currentColor) 24px 2px / 3px 28px no-repeat,linear-gradient(currentColor,currentColor) 30px 8px / 3px 17px no-repeat,linear-gradient(currentColor,currentColor) 36px 13px / 3px 7px no-repeat,linear-gradient(currentColor,currentColor) 42px 7px / 3px 19px no-repeat,linear-gradient(currentColor,currentColor) 48px 11px / 3px 11px no-repeat}
-
-
 .stat-card:nth-child(1)::after{color:#4da6ff}
 .stat-card:nth-child(2)::after{color:#9b7cff}
 .stat-card:nth-child(3)::after{color:#48c98b}
@@ -745,68 +743,21 @@ body{background:#fff;position:relative;isolation:isolate}
 
 /* DESKTOP SEARCH ICON - LEFT SIDE */
 .search-bar {position: relative;}
-.search-bar .search-icon {position: absolute;left: 15px;right: auto;top: 50%;transform: translateY(-50%);font-size: 15px;color: #94a3b8;pointer-events: none;}
+.search-bar .search-icon {position: absolute;left: 15px;right: auto;top: 50%;transform: translateY(-50%);font-size: 15px;color: #8390a3;pointer-events: none;}
 .search-bar input {padding-left: 22px !important;padding-right: 20px !important;}
 
 /* =====================================
    SEARCH CLEAR BUTTON
 ===================================== */
-
 .search-bar,
-.search-container {
-    position: relative;
-}
-
-.search-clear-btn {
-
-    position: absolute;
-
-    right: 12px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    width: 25px;
-    height: 25px;
-
-    border: none;
-    border-radius: 50%;
-
-    background: transparent;
-
-    color: #94a3b8;
-
-    display: none;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 15px;
-
-    cursor: pointer;
-
-    padding: 0;
-
-    z-index: 5;
-}
-
-.search-clear-btn.visible {
-    display: flex;
-}
-
-.search-clear-btn:active {
-    background: #e2e8f0;
-    color: #334155;
-}
+.search-container {position: relative;}
+.search-clear-btn {position: absolute;right: 12px;top: 50%;transform: translateY(-50%);width: 25px;height: 25px;border: none;border-radius: 50%;background: transparent;color: #94a3b8;display: none;align-items: center;justify-content: center;font-size: 15px;cursor: pointer;padding: 0;z-index: 5;}
+.search-clear-btn.visible {display: flex;}
+.search-clear-btn:active {background: #e2e8f0;color: #334155;}
 
 /* Input space for X button */
-
-.search-bar input {
-    padding-right: 35px !important;
-}
-
-.search-container input {
-    padding-right: 40px !important;
-}
+.search-bar input {padding-right: 35px !important;}
+.search-container input {padding-right: 40px !important;}
 
 @media (max-width:768px){ 
     
@@ -869,7 +820,7 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
 
 .sidebar{position:fixed;top:30px;bottom:125px;left:10px;width:250px;height:auto;margin:0;padding:20px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:10px 0 30px rgba(15,23,42,.12);z-index:10000;transform:translate3d(-110%,0,0);transition:transform .18s ease-out;will-change:transform;overflow:hidden;isolation:isolate}
 .sidebar.active{transform:translate3d(0,0,0)}
-
+.sidebar .nav-item a{font-weight: 600 !important;}
 
 /* Overlay */
 .sidebar-overlay{position:fixed;inset:0;background:rgba(15,23,42,.60);opacity:0;visibility:hidden;transition:opacity .18s ease;z-index:9999}
@@ -886,7 +837,7 @@ body{width:100%;min-height:100dvh;overflow-x:hidden;}
 .search-container input{margin-bottom:5px;width:100%;height:35px;border:1px solid #a7a5a5dc;border-radius:15px;background:#fff;padding: 0 20px 0 42px;font-size:13px;color:#334155;outline:none;transition:.25s;box-sizing:border-box}
 .search-container input::placeholder{color:#94a3b8;word-spacing:2px;letter-spacing:.3px}
 .search-container input:focus{border-color:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.12)}
-.search-icon{position:absolute;left: 15px;right: auto;top:47%;transform:translateY(-50%);font-size:15px;color:#94a3b8;pointer-events:none}
+.search-icon{position:absolute;left: 15px;right: auto;top:47%;transform:translateY(-50%);font-size:15px;color:#8390a3;;pointer-events:none}
 .search-container input {padding-left: 35px !important;}
 
 /* Stats */
@@ -11701,11 +11652,14 @@ window.showYoutubeThumbnail = function(link){
 
     if(!videoId){
 
-        alert("YouTube thumbnail එක හොයාගන්න බැහැ.");
+    showError(
+        "Thumbnail Error",
+        "YouTube thumbnail එක හොයාගන්න බැහැ !"
+    );
 
-        return;
+    return;
 
-    }
+}
 
     const overlay = document.getElementById("youtubeThumbOverlay");
     const image = document.getElementById("youtubeThumbImage");
@@ -11758,12 +11712,15 @@ window.showYoutubeThumbnail = function(link){
 
         }else{
 
-            image.onerror = null;
-            image.onload = null;
+    image.onerror = null;
+    image.onload = null;
 
-            alert("Thumbnail එක ලබාගන්න බැහැ.");
+    showError(
+        "Thumbnail Error",
+        "Thumbnail එක ලබාගන්න බැහැ !"
+    );
 
-        }
+}
 
     };
 
