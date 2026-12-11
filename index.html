@@ -12142,6 +12142,10 @@ async function createTopHitsCollection() {
     }
 }
 
+// ==========================================
+// TOP HITS - ADMIN PASSWORD PROTECTION
+// ==========================================
+
 window.toggleTopHit = async function () {
 
     const song = allSongs.find(
@@ -12150,8 +12154,7 @@ window.toggleTopHit = async function () {
 
     if (!song) return;
 
-    const star =
-        document.getElementById("topHitStar");
+    const star = document.getElementById("topHitStar");
 
     if (!star) return;
 
@@ -12218,104 +12221,164 @@ window.toggleTopHit = async function () {
 
 
     // ==========================================
-    // GET LATEST FIREBASE DATA
+    // ADMIN PASSWORD
     // ==========================================
 
-    const topHitRef =
-        doc(db, "topHits", topHitId);
+    openAdminPassword(async function () {
 
+        star.disabled = true;
 
-    try {
+        try {
 
-        const snapshot =
-            await getDoc(topHitRef);
+            // GET LATEST FIREBASE DATA
 
+            const topHitRef = doc(
+                db,
+                "topHits",
+                topHitId
+            );
 
-        const data =
-            snapshot.exists()
+            const snapshot = await getDoc(topHitRef);
+
+            const data = snapshot.exists()
                 ? snapshot.data()
                 : {};
 
-
-        const currentSongs =
-            Array.isArray(data.songs)
+            const currentSongs = Array.isArray(data.songs)
                 ? data.songs
                 : [];
 
 
-        const alreadyAdded =
-            currentSongs.some(
+            const alreadyAdded = currentSongs.some(
                 id => String(id) === String(song.id)
             );
 
 
-        // ==========================================
-        // UNMARK
-        // ==========================================
+            // ==========================================
+            // REMOVE FROM TOP HITS
+            // ==========================================
 
-        if (alreadyAdded) {
+            if (alreadyAdded) {
 
-    // REMOVE FROM TOP HITS
+                await updateDoc(
+                    topHitRef,
+                    {
+                        songs: arrayRemove(song.id)
+                    }
+                );
 
-    await updateDoc(
-        topHitRef,
-        {
-            songs: arrayRemove(song.id)
+
+                // UPDATE LOCAL DATA
+
+                if (topHitId === "NEW") {
+
+                    topHitsNew = topHitsNew.filter(
+                        id => String(id) !== String(song.id)
+                    );
+
+                } else {
+
+                    topHitsOld = topHitsOld.filter(
+                        id => String(id) !== String(song.id)
+                    );
+
+                }
+
+
+                // UPDATE STAR
+
+                star.classList.remove("active");
+
+                star.innerHTML =
+                    `<i class="fa-regular fa-star"></i>`;
+
+
+                showSuccess(
+                    "Top Hits Removed !",
+                    `"${song.title}" සින්දුව Top Hits වලින් සාර්ථකව ඉවත් කරන ලදී !`
+                );
+
+
+            } else {
+
+
+                // ==========================================
+                // ADD TO TOP HITS
+                // ==========================================
+
+                await updateDoc(
+                    topHitRef,
+                    {
+                        songs: arrayUnion(song.id)
+                    }
+                );
+
+
+                // UPDATE LOCAL DATA
+
+                if (topHitId === "NEW") {
+
+                    topHitsNew.push(song.id);
+
+                } else {
+
+                    topHitsOld.push(song.id);
+
+                }
+
+
+                // UPDATE STAR
+
+                star.classList.add("active");
+
+                star.innerHTML =
+                    `<i class="fa-solid fa-star"></i>`;
+
+
+                showSuccess(
+                    "Top Hits Added !",
+                    `"${song.title}" සින්දුව Top Hits වලට සාර්ථකව එකතු කරන ලදී !`
+                );
+
+            }
+
+
+            // ==========================================
+            // REFRESH TOP HITS PAGE
+            // ==========================================
+
+            if (currentPage === "topHitsNew") {
+
+                showTopHitsNewPage();
+
+            }
+
+            if (currentPage === "topHitsOld") {
+
+                showTopHitsOldPage();
+
+            }
+
+
+        } catch (error) {
+
+            console.error(
+                "Top Hits update failed:",
+                error
+            );
+
+            showError(
+                "Top Hits Failed !",
+                "සින්දුව යාවත්කාලීන කිරීම අසාර්ථකයි !"
+            );
+
+        } finally {
+
+            star.disabled = false;
+
         }
-    );
 
-    star.classList.remove("active");
-
-    star.innerHTML =
-        `<i class="fa-regular fa-star"></i>`;
-
-
-    // SUCCESS ALERT
-
-    showSuccess(
-        "Top Hits Removed !",
-        `"${song.title}" සින්දුව Top Hits වලින් සාර්ථකව ඉවත් කරන ලදී !`
-    );
-
-        // ==========================================
-        // MARK
-        // ==========================================
-
-        } else {
-
-    // ADD TO TOP HITS
-
-    await updateDoc(
-        topHitRef,
-        {
-            songs: arrayUnion(song.id)
-        }
-    );
-
-    star.classList.add("active");
-
-    star.innerHTML =
-        `<i class="fa-solid fa-star"></i>`;
-
-
-    // SUCCESS ALERT
-
-    showSuccess(
-        "Top Hits Added !",
-        `"${song.title}" සින්දුව Top Hits වලට සාර්ථකව එකතු කරන ලදී !`
-    );
-
-}
-
-
-    } catch (error) {
-
-        console.error(
-            "Top Hits update failed:",
-            error
-        );
-
-    }
+    });
 
 };
 
