@@ -520,7 +520,11 @@ button[onclick="changeFontSize(-2)"]:active,button[onclick="resetFontSize()"]:ac
 
 /*PREMIUM SPLASH SCREEN*/
 #splashScreen{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;overflow:hidden;background:#050816;z-index:99999;transition:none;}
-#splashScreen.hide{opacity:0;visibility:hidden}
+#splashScreen.hide {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 
 /* Aurora */
 .aurora{position:absolute;width:650px;height:650px;border-radius:50%;filter:blur(140px);opacity:.35;animation:auroraMove 12s ease-in-out infinite alternate}
@@ -11169,6 +11173,14 @@ function unlockApp(isBiometric = false) {
     // Success
     msg.textContent = "";
 
+// Disable Fingerprint after successful unlock
+const fingerprintBtn = document.getElementById("fingerprintBtn");
+
+if (fingerprintBtn) {
+    fingerprintBtn.disabled = true;
+    fingerprintBtn.style.pointerEvents = "none";
+}
+
     // Disable Login
     input.disabled = true;
     document.getElementById("unlockBtn").disabled = true;
@@ -11284,18 +11296,34 @@ async function setupFingerprint() {
     }
 }
 
-fingerprintBtn.addEventListener("click", async function () {
+fingerprintBtn.addEventListener("click", async function (e) {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const splashScreen = document.getElementById("splashScreen");
+
+    // Lock Screen එක නොපෙනේ නම් Fingerprint ක්‍රියාත්මක නොකරන්න
+    if (!splashScreen) return;
+
+    if (splashScreen.classList.contains("hide")) return;
+
+    if (getComputedStyle(splashScreen).visibility !== "visible") return;
+
+    if (fingerprintBtn.disabled) return;
 
     try {
 
         fingerprintBtn.disabled = true;
 
         await BiometricAuth.authenticate({
+
             reason: "Unlock Lakshan Lyrics",
             androidTitle: "Lakshan Lyrics",
             androidSubtitle: "Confirm your fingerprint",
             androidConfirmationRequired: false,
             allowDeviceCredential: false
+
         });
 
         unlockApp(true);
@@ -11306,7 +11334,13 @@ fingerprintBtn.addEventListener("click", async function () {
 
     } finally {
 
-        fingerprintBtn.disabled = false;
+        // Lock Screen එක තවම පෙනෙනවා නම් පමණක් නැවත Enable කරන්න
+        if (
+            !splashScreen.classList.contains("hide") &&
+            getComputedStyle(splashScreen).visibility === "visible"
+        ) {
+            fingerprintBtn.disabled = false;
+        }
 
     }
 
